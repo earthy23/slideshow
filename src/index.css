@@ -1,0 +1,178 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 3.9%;
+    --primary: 0 0% 9%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 0 0% 96.1%;
+    --secondary-foreground: 0 0% 9%;
+    --muted: 0 0% 96.1%;
+    --muted-foreground: 0 0% 45.1%;
+    --accent: 0 0% 96.1%;
+    --accent-foreground: 0 0% 9%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 89.8%;
+    --input: 0 0% 89.8%;
+    --ring: 0 0% 3.9%;
+    --chart-1: 12 76% 61%;
+    --chart-2: 173 58% 39%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+    --radius: 0.5rem;
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    --background: 0 0% 3.9%;
+    --foreground: 0 0% 98%;
+    --card: 0 0% 3.9%;
+    --card-foreground: 0 0% 98%;
+    --popover: 0 0% 3.9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 0 0% 9%;
+    --secondary: 0 0% 14.9%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 14.9%;
+    --muted-foreground: 0 0% 63.9%;
+    --accent: 0 0% 14.9%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 14.9%;
+    --input: 0 0% 14.9%;
+    --ring: 0 0% 83.1%;
+    --chart-1: 220 70% 50%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  .glitch-overlay {
+    animation: glitchOverlay 1.8s infinite;
+    mix-blend-mode: screen;
+  }
+
+  .glitch-slice {
+    animation: glitchSlice 1.6s infinite;
+    mix-blend-mode: screen;
+    opacity: 0.35;
+  }
+
+  .glitch-slice-1 { animation-delay: 0.1s; }
+  .glitch-slice-2 { animation-delay: 0.3s; }
+  .glitch-slice-3 { animation-delay: 0.6s; }
+
+  .glitch-strip {
+    position: absolute;
+    left: 0;
+    right: 0;
+    background: rgba(0, 255, 255, 0.1);
+    transform-origin: left center;
+    mix-blend-mode: screen;
+    animation: glitchStrip 1.5s infinite ease-in-out;
+  }
+
+  .glitch-strip-1 { animation-delay: 0s; }
+  .glitch-strip-2 { animation-delay: 0.08s; }
+  .glitch-strip-3 { animation-delay: 0.15s; }
+  .glitch-strip-4 { animation-delay: 0.23s; }
+  .glitch-strip-5 { animation-delay: 0.31s; }
+  .glitch-strip-6 { animation-delay: 0.42s; }
+  .glitch-strip-7 { animation-delay: 0.53s; }
+  .glitch-strip-8 { animation-delay: 0.64s; }
+
+  .glitch-static {
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 100% 3px, 3px 100%;
+    opacity: 0.24;
+    animation: glitchNoise 0.18s steps(2) infinite;
+    mix-blend-mode: screen;
+  }
+
+  @keyframes glitchStrip {
+    0%,100% { transform: translateX(0) skewX(0); opacity: 0.2; }
+    15% { transform: translateX(-5px) skewX(-0.4deg); opacity: 0.3; }
+    30% { transform: translateX(4px) skewX(0.35deg); opacity: 0.22; }
+    45% { transform: translateX(-3px) skewX(-0.2deg); opacity: 0.27; }
+    60% { transform: translateX(5px) skewX(0.3deg); opacity: 0.15; }
+    75% { transform: translateX(-2px) skewX(-0.15deg); opacity: 0.3; }
+  }
+
+  @keyframes glitchNoise {
+    0%,100% { opacity:0.22; }
+    25% { opacity: 0.07; }
+    50% { opacity: 0.34; }
+    75% { opacity: 0.12; }
+  }
+
+  @keyframes glitchOverlay {
+    0%, 100% { opacity: 0.00; transform: translate(0,0) skew(0deg); }
+    5% { opacity: 0.225; transform: translate(-2px, -1px) skew(-0.2deg); }
+    10% { opacity: 0.0; transform: translate(0,0) skew(0deg); }
+    15% { opacity: 0.28; transform: translate(2px, 1px) skew(0.3deg); }
+    20% { opacity: 0.05; transform: translate(-2px, 1px) skew(-0.2deg); }
+    24% { opacity: 0.0; transform: translate(0,0) skew(0deg); }
+    35% { opacity: 0.16; transform: translate(1px, -1px) skew(0deg); }
+    45% { opacity: 0.0; transform: translate(0,0) skew(0deg); }
+    78% { opacity: 0.22; transform: translate(-1px, 2px) skew(0.2deg); }
+  }
+
+  @keyframes glitchSlice {
+    0%,100% { clip-path: inset(0 0 0 0); }
+    5% { clip-path: inset(10% 0 76% 0); }
+    12% { clip-path: inset(30% 0 56% 0); }
+    20% { clip-path: inset(8% 0 78% 0); }
+    28% { clip-path: inset(40% 0 38% 0); }
+    38% { clip-path: inset(2% 0 88% 0); }
+    58% { clip-path: inset(28% 0 50% 0); }
+    82% { clip-path: inset(12% 0 70% 0); }
+
+    40% { transform: translateX(-6px) scaleX(1.04) skewX(-0.5deg); }
+    70% { transform: translateX(6px) scaleX(1.03) skewX(0.4deg); }
+    90% { transform: translateX(-3px) scaleX(1.01) skewX(-0.2deg); }
+  }
+}

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dark Web Slideshow</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #000;
+            color: #fff;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .background-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .slideshow-container { position: relative; width: 100%; height: 100%; background: transparent; }
+        
+        .slide { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s ease-in-out; }
+        .slide.active { opacity: 1; }
+
+        .slide-bg {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+
+        .slide-bg img { width: 100%; height: 100%; object-fit: cover; }
+
+        .slide-bg::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            z-index: 2;
+        }
+
+        .slide-bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.15) 40%, transparent 100%);
+            z-index: 2;
+        }
+
+        .vignette {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.45) 100%);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .scanlines {
+            position: absolute;
+            inset: 0;
+            background-image: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.8) 2px, rgba(0,0,0,0.8) 4px);
+            opacity: 0.04;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .glitch-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
+
+        .glitch-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.05);
+            animation: glitchOverlay 1.8s infinite;
+            mix-blend-mode: screen;
+        }
+
+        .glitch-strip {
+            position: absolute;
+            left: 0;
+            right: 0;
+            background: rgba(0, 255, 255, 0.1);
+            mix-blend-mode: screen;
+            animation: glitchStrip 1.5s infinite ease-in-out;
+        }
+
+        .glitch-strip-1 { animation-delay: 0s; }
+        .glitch-strip-2 { animation-delay: 0.08s; }
+        .glitch-strip-3 { animation-delay: 0.15s; }
+        .glitch-strip-4 { animation-delay: 0.23s; }
+        .glitch-strip-5 { animation-delay: 0.31s; }
+        .glitch-strip-6 { animation-delay: 0.42s; }
+        .glitch-strip-7 { animation-delay: 0.53s; }
+        .glitch-strip-8 { animation-delay: 0.64s; }
+
+        .glitch-static {
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 100% 3px, 3px 100%;
+            opacity: 0.24;
+            animation: glitchNoise 0.18s steps(2) infinite;
+            mix-blend-mode: screen;
+        }
+
+        @keyframes glitchStrip {
+            0%,100% { transform: translateX(0) skewX(0); opacity: 0.2; }
+            15% { transform: translateX(-5px) skewX(-0.4deg); opacity: 0.3; }
+            30% { transform: translateX(4px) skewX(0.35deg); opacity: 0.22; }
+            45% { transform: translateX(-3px) skewX(-0.2deg); opacity: 0.27; }
+            60% { transform: translateX(5px) skewX(0.3deg); opacity: 0.15; }
+            75% { transform: translateX(-2px) skewX(-0.15deg); opacity: 0.3; }
+        }
+
+        @keyframes glitchNoise {
+            0%,100% { opacity:0.22; }
+            25% { opacity: 0.07; }
+            50% { opacity: 0.34; }
+            75% { opacity: 0.12; }
+        }
+
+        @keyframes glitchOverlay {
+            0%, 100% { opacity: 0.00; transform: translate(0,0) skew(0deg); }
+            5% { opacity: 0.225; transform: translate(-2px, -1px) skew(-0.2deg); }
+            10% { opacity: 0.0; transform: translate(0,0) skew(0deg); }
+            15% { opacity: 0.28; transform: translate(2px, 1px) skew(0.3deg); }
+            20% { opacity: 0.05; transform: translate(-2px, 1px) skew(-0.2deg); }
+            24% { opacity: 0.0; transform: translate(0,0) skew(0deg); }
+            35% { opacity: 0.16; transform: translate(1px, -1px) skew(0deg); }
+            45% { opacity: 0.0; transform: translate(0,0) skew(0deg); }
+            78% { opacity: 0.22; transform: translate(-1px, 2px) skew(0.2deg); }
+        }
+
+        .particle-field { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
+
+        .particle { position: absolute; font-size: 12px; color: rgba(0,255,150,0.6); font-family: monospace; }
+
+        .smoke { position: absolute; border-radius: 50%; filter: blur(60px); pointer-events: none; }
+
+        .orb { position: absolute; border-radius: 50%; pointer-events: none; }
+
+        .scan-line { position: absolute; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(0,255,150,0.5), rgba(0,200,255,0.6), rgba(0,255,150,0.5), transparent); pointer-events: none; }
+
+        .content-layer { position: absolute; inset: 0; z-index: 10; display: flex; align-items: flex-end; padding-bottom: 6rem; padding-left: 1.5rem; padding-right: 1.5rem; }
+
+        .slide-text { max-width: 42rem; }
+
+        .slide-tag { font-size: 11px; letter-spacing: 3px; color: #00ffb3; text-transform: uppercase; margin-bottom: 1.25rem; font-weight: 600; animation: labelFadeIn 0.8s ease-out 0.2s both; }
+
+        .slide-title { font-size: 3.5rem; font-weight: 800; margin-bottom: 1.25rem; background: linear-gradient(120deg, #00ffff, #ff00ff, #00ffff); background-size: 200% 100%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1.1; animation: titleFadeIn 0.9s ease-out 0.6s both; }
+
+        .slide-desc { font-size: 1.125rem; color: rgba(255,255,255,0.8); line-height: 1.6; margin-bottom: 1.875rem; animation: descFadeIn 0.8s ease-out 0.8s both; }
+
+        .decorline { height: 1px; width: 3rem; background: linear-gradient(90deg, transparent, #00ffb3, transparent); margin: 1.25rem 0; animation: lineFadeIn 1s ease-out 1.2s both; }
+
+        .pictures-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); 
+            gap: 1rem; 
+            margin-top: 1.875rem; 
+            max-width: 26rem;
+            margin-left: auto;
+            margin-right: 2rem;
+            justify-content: center;
+        }
+
+        .picture-item { aspect-ratio: 1; background: rgba(0,255,150,0.1); border: 2px solid rgba(0,255,150,0.3); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; color: rgba(0,255,150,0.5); font-size: 11px; text-align: center; padding: 0.625rem; word-break: break-word; animation: picFadeIn 0.6s ease-out 1s both; }
+
+        @keyframes labelFadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes titleFadeIn { from { opacity: 0; transform: translateY(20px); filter: blur(8px); } to { opacity: 1; transform: translateY(0); filter: blur(0); } }
+        @keyframes descFadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes lineFadeIn { from { opacity: 0; scaleX: 0; } to { opacity: 1; scaleX: 1; } }
+        @keyframes picFadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+        .controls {
+            position: absolute;
+            bottom: 2.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            display: flex;
+            gap: 1.25rem;
+            align-items: center;
+        }
+
+        button {
+            background: rgba(0, 255, 200, 0.2);
+            border: 2px solid rgba(0, 255, 200, 0.5);
+            color: #00ffb3;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background: rgba(0, 255, 200, 0.4);
+            border-color: #00ffb3;
+            box-shadow: 0 0 20px rgba(0, 255, 200, 0.5);
+        }
+
+        .progress-bar { flex: 1; height: 4px; background: rgba(255, 255, 255, 0.1); border-radius: 2px; overflow: hidden; max-width: 300px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #00ffff, #ff00ff); width: 0%; }
+        .slide-counter { color: #00ffb3; font-size: 0.875rem; min-width: 60px; text-align: right; }
+
+        @media (max-width: 768px) {
+            .slide-title { font-size: 2.25rem; }
+            .slide-desc { font-size: 1rem; }
+            .content-layer { padding-left: 1rem; padding-right: 1rem; padding-bottom: 4rem; }
+        }
+
+        @keyframes float { to { transform: translateY(-120vh) translateX(50px); opacity: 0; } }
+        @keyframes smokeFloat { 
+            0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+            30% { opacity: 0.45; transform: translate(10px, -80px) scale(1); }
+            60% { opacity: 0.3; transform: translate(20px, -150px) scale(1.3); }
+            100% { opacity: 0; transform: translate(40px, -220px) scale(1.5); }
+        }
+        @keyframes orbFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.3; }
+            50% { transform: translate(30px, -40px) scale(1.1); opacity: 0.6; }
+        }
+        @keyframes scanSweep {
+            0% { top: -2%; opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% { top: 105%; opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="slideshow-container">
+        <video class="background-video" autoplay muted loop playsinline>
+            <source src="video/background.mp4" type="video/mp4">
+        </video>
+        <div id="slidesContainer"></div>
+        <div class="particle-field" id="particleField"></div>
+        <div class="controls">
+            <button onclick="previousSlide()">❮</button>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+            <button onclick="togglePlayPause()" id="playPauseBtn">⏸</button>
+            <div class="slide-counter"><span id="currentSlide">1</span> / <span id="totalSlides">7</span></div>
+        </div>
+    </div>
+
+    <script>
+        const slides = [
+            { tag: "Introduction", title: "What Is the Dark Web?", desc: "A hidden layer of the internet not indexed by search engines, accessible only through specialized software like Tor — existing beneath the surface web most people use every day.", pictures: ["darkweb-intro-1.jpg", "darkweb-intro-2.jpg"] },
+            { tag: "Who Uses It", title: "Organizations on the Dark Web", desc: "From drug cartels coordinating shipments to terrorist groups planning attacks, the dark web serves various organizations seeking anonymity. Journalists, activists, and whistleblowers also use it for protection in oppressive regimes.", pictures: ["organizations-cartels.jpg", "organizations-journalists.jpg"] },
+            { tag: "Criminal Activities", title: "What They Do There", desc: "Illegal marketplaces trade drugs, weapons, and stolen data. Cartels coordinate logistics, terrorists recruit members and share propaganda, while cybercriminals sell hacking tools and exploit kits.", pictures: ["criminal-marketplace.jpg", "criminal-activities.jpg"] },
+            { tag: "Government Response", title: "What Governments Do", desc: "Law enforcement agencies like the FBI and Europol conduct undercover operations and use advanced tracing techniques. They've shut down major platforms like Silk Road and AlphaBay, but new ones constantly emerge.", pictures: ["law-enforcement-fbi.jpg", "law-enforcement-operation.jpg"] },
+            { tag: "Digital Underworld", title: "Data Markets & Cybercrime", desc: "Billions of stolen credentials, credit card numbers, and personal records are bought and sold. Cartels and terrorists purchase tools for money laundering, identity theft, and coordinated attacks.", pictures: ["data-stolen-records.jpg", "data-cybercrime.jpg"] },
+            { tag: "Law Enforcement", title: "Fighting Back in the Shadows", desc: "International cooperation between agencies has led to major takedowns. Advanced forensics, blockchain analysis, and undercover operations help track criminals across borders.", pictures: ["international-cooperation.jpg", "forensics-analysis.jpg"] },
+            { tag: "Stay Safe", title: "Protecting Yourself Online", desc: "Use strong passwords, enable two-factor authentication, and monitor for data breaches. Avoid suspicious links, keep software updated, and be cautious about sharing personal information online.", pictures: ["security-password.jpg", "safety-protection.jpg"] }
+        ];
+
+        let currentIndex = 0, isPlaying = true, startTime = Date.now();
+        const SLIDE_DURATION = 27429;
+
+        function buildSlides() {
+            const container = document.getElementById('slidesContainer');
+            slides.forEach((s, i) => {
+                const slide = document.createElement('div');
+                slide.className = 'slide' + (i===0 ? ' active' : '');
+                slide.innerHTML = `
+                    <div class="slide-bg"></div>
+                    <div class="vignette"></div>
+                    <div class="scanlines"></div>
+                    <div class="glitch-layer">
+                        <div class="glitch-overlay"></div>
+                        ${Array.from({length:8}, (_, j) => `<div class="glitch-strip glitch-strip-${j+1}" style="top:${j*12}%; height:${Math.max(4, 10+(j%3)*2)}%; opacity:0.25;"></div>`).join('')}
+                        <div class="glitch-static"></div>
+                    </div>
+                    <div class="content-layer">
+                        <div class="slide-text">
+                            <div class="slide-tag">${s.tag}</div>
+                            <h1 class="slide-title">${s.title}</h1>
+                            <div class="decorline"></div>
+                            <p class="slide-desc">${s.desc}</p>
+                            <div class="pictures-grid">
+                                ${s.pictures.map(p => `<div class="picture-item">${p}<div style="font-size:9px; margin-top:5px; color:rgba(0,255,150,0.3);">(placeholder)</div></div>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(slide);
+            });
+            document.getElementById('totalSlides').textContent = slides.length;
+        }
+
+        function buildParticles() {
+            const field = document.getElementById('particleField');
+            const chars = 'ｦｧｨｩｪｫｬｭｮｯｰｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾌﾟﾠ';
+            
+            for (let i = 0; i < 28; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.textContent = chars[Math.floor(Math.random() * chars.length)];
+                p.style.left = Math.random() * 100 + '%';
+                p.style.top = Math.random() * 100 + '%';
+                p.style.animation = `float ${4+Math.random()*8}s linear infinite`;
+                p.style.animationDelay = Math.random() * 6 + 's';
+                field.appendChild(p);
+            }
+
+            for (let i = 0; i < 8; i++) {
+                const s = document.createElement('div');
+                s.className = 'smoke';
+                const colors = ['rgba(0,255,150,0.15)', 'rgba(0,150,255,0.12)', 'rgba(100,0,200,0.11)'];
+                s.style.background = colors[i%3];
+                s.style.left = Math.random() * 100 + '%';
+                s.style.top = (40 + Math.random() * 55) + '%';
+                s.style.width = (200 + Math.random() * 300) + 'px';
+                s.style.height = (150 + Math.random() * 200) + 'px';
+                s.style.animation = `smokeFloat ${10+Math.random()*8}s ease-in-out infinite`;
+                s.style.animationDelay = Math.random() * 6 + 's';
+                field.appendChild(s);
+            }
+
+            const orbData = [
+                { x: 10, y: 20, size: 300, color: 'rgba(0,200,100,0.22)', delay: 0 },
+                { x: 70, y: 60, size: 400, color: 'rgba(0,100,255,0.18)', delay: 4 },
+                { x: 40, y: 10, size: 250, color: 'rgba(150,0,255,0.16)', delay: 8 },
+                { x: 85, y: 15, size: 200, color: 'rgba(0,255,200,0.18)', delay: 2 }
+            ];
+            orbData.forEach((o, i) => {
+                const orb = document.createElement('div');
+                orb.className = 'orb';
+                orb.style.left = o.x + '%';
+                orb.style.top = o.y + '%';
+                orb.style.width = o.size + 'px';
+                orb.style.height = o.size + 'px';
+                orb.style.background = `radial-gradient(circle, ${o.color}, transparent)`;
+                orb.style.animation = `orbFloat ${15+i*2}s ease-in-out infinite`;
+                orb.style.animationDelay = o.delay + 's';
+                field.appendChild(orb);
+            });
+
+            for (let i = 0; i < 2; i++) {
+                const line = document.createElement('div');
+                line.className = 'scan-line';
+                line.style.animation = `scanSweep 6s linear infinite`;
+                line.style.animationDelay = (2 + i * 9) + 's';
+                field.appendChild(line);
+            }
+        }
+
+        function showSlide(i) {
+            document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.slide')[i].classList.add('active');
+            document.getElementById('currentSlide').textContent = i + 1;
+            startTime = Date.now();
+        }
+
+        function nextSlide() { currentIndex = (currentIndex + 1) % slides.length; showSlide(currentIndex); }
+        function previousSlide() { currentIndex = (currentIndex - 1 + slides.length) % slides.length; showSlide(currentIndex); }
+        function togglePlayPause() { isPlaying = !isPlaying; document.getElementById('playPauseBtn').textContent = isPlaying ? '⏸' : '▶'; if (isPlaying) startTime = Date.now(); }
+
+        function updateProgress() {
+            if (isPlaying) {
+                const elapsed = Date.now() - startTime;
+                const pct = Math.min((elapsed / SLIDE_DURATION) * 100, 100);
+                document.getElementById('progressFill').style.width = pct + '%';
+                if (pct >= 100) nextSlide();
+            }
+            requestAnimationFrame(updateProgress);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') previousSlide();
+            if (e.key === ' ') { e.preventDefault(); togglePlayPause(); }
+        });
+
+        buildSlides();
+        buildParticles();
+        updateProgress();
+    </script>
+</body>
+</html>
